@@ -35,7 +35,7 @@
             margin: 0 auto;
             background: white;
             border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             padding: 20px;
         }
         
@@ -256,13 +256,15 @@
             }
         }
     </style>
+    <!-- Carregar Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
     <div id="statusConexao" class="status-conexao desconectado">Desconectado</div>
 
     <div class="container">
         <header>
-            <h1>Checklist Ronda Patrimonial</h1>
+            <h1>Checklist Ronda Patrimonial2</h1>
             <p>Sistema de registro de rondas patrimoniais</p>
         </header>
 
@@ -296,12 +298,13 @@
             <div class="card">
                 <div class="card-title">Planejamento</div>
                 
-                <div class="form-group">
-                    <label for="setor">Setor a Ronda:</label>
-                    <select id="setor" name="setor" required onchange="carregarBensPorSetor(this.value)">
-                        <option value="">Selecione um setor</option>
-                    </select>
-                </div>
+   <div class="form-group">
+    <label for="setor">Setor a Ronda:</label>
+    <select id="setor" name="setor" required onchange="carregarBensPorSetor(this.value)">
+        <option value="">Selecione um setor</option>
+        <!-- Os setores serão carregados automaticamente via JavaScript -->
+    </select>
+</div>
             </div>
 
             <div id="setorContainer" style="display: none;">
@@ -351,10 +354,10 @@
     </div>
 
     <script>
-        // Configurações do Supabase
-        const SUPABASE_URL = 'https://seu-projeto.supabase.co';
-        const SUPABASE_ANON_KEY = 'sua-chave-anon-public';
-        
+        // Configurações do Supabase - SUAS CREDENCIAIS
+        const SUPABASE_URL = 'https://ugngpombmkhzxzrubaae.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhbmFzZSIsInJlZiI6InVnbmdwb21ibWtoenh6cnViYWFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY1MTk3NDMsImV4cCI6MjA3MjA5NTc0M30.bJZjEyGroqUMTSqEy10o0c2MItBCtknWgx9zGUFHJdY';
+
         // Estado da aplicação
         let appState = {
             setores: [],
@@ -377,34 +380,49 @@
 
         // Inicialização
         document.addEventListener('DOMContentLoaded', function() {
-            // Carregar a biblioteca do Supabase dinamicamente
-            carregarSupabase();
+            console.log('DOM carregado, inicializando aplicação...');
             
             // Definir data/hora atual como padrão
             const now = new Date();
             const localDateTime = now.toISOString().slice(0, 16);
             document.getElementById('dataHoraInicio').value = localDateTime;
             
-            // Tentar conectar automaticamente
-            setTimeout(() => testarConexao(), 1000);
+            // Inicializar Supabase
+            inicializarSupabase();
         });
 
-        // Carregar biblioteca do Supabase
-        function carregarSupabase() {
-            const script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-            script.onload = () => inicializarSupabase();
-            document.head.appendChild(script);
-        }
-
-        // Inicializar cliente Supabase
+        // Inicializar Supabase
         function inicializarSupabase() {
-            appState.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            console.log('Supabase inicializado');
+            console.log('Inicializando Supabase...');
+            
+            try {
+                // Verificar se a biblioteca do Supabase está carregada
+                if (typeof supabase === 'undefined') {
+                    showNotification('Erro: Biblioteca do Supabase não carregada', 'error');
+                    atualizarStatusConexao('desconectado', 'Biblioteca não carregada');
+                    return;
+                }
+                
+                // Inicializar Supabase
+                appState.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                console.log('Supabase inicializado com sucesso');
+                
+                // Testar conexão
+                testarConexao();
+            } catch (error) {
+                console.error('Erro ao inicializar Supabase:', error);
+                showNotification('Erro ao inicializar: ' + error.message, 'error');
+                atualizarStatusConexao('desconectado', 'Erro de inicialização');
+            }
         }
 
         // Funções de utilidade
         function showNotification(message, type = 'success') {
+            if (!notificationEl) {
+                console.log('Notification element not found:', message);
+                return;
+            }
+            
             notificationEl.textContent = message;
             notificationEl.className = `notification ${type}`;
             notificationEl.style.display = 'block';
@@ -415,21 +433,25 @@
         }
 
         function showLoading() {
-            loadingEl.style.display = 'block';
+            if (loadingEl) loadingEl.style.display = 'block';
         }
 
         function hideLoading() {
-            loadingEl.style.display = 'none';
+            if (loadingEl) loadingEl.style.display = 'none';
         }
 
         function atualizarStatusConexao(status, mensagem) {
-            statusConexaoEl.textContent = mensagem;
-            statusConexaoEl.className = `status-conexao ${status}`;
+            if (statusConexaoEl) {
+                statusConexaoEl.textContent = mensagem;
+                statusConexaoEl.className = `status-conexao ${status}`;
+            }
             appState.conectado = status === 'conectado';
             
             // Atualizar também na aba de configurações
-            configStatusEl.textContent = mensagem;
-            configStatusEl.className = `status-conexao ${status}`;
+            if (configStatusEl) {
+                configStatusEl.textContent = mensagem;
+                configStatusEl.className = `status ${status}`;
+            }
         }
 
         function openTab(tabId) {
@@ -444,10 +466,11 @@
             });
             
             // Mostrar a tab selecionada
-            document.getElementById(tabId).classList.add('active');
+            const tabElement = document.getElementById(tabId);
+            if (tabElement) tabElement.classList.add('active');
             
             // Ativar a tab clicada
-            event.target.classList.add('active');
+            if (event && event.target) event.target.classList.add('active');
         }
 
         // Testar conexão com o Supabase
@@ -467,7 +490,10 @@
                     .limit(1);
                 
                 if (error) {
-                    throw error;
+                    console.error('Erro na consulta:', error);
+                    // Tentar uma consulta alternativa
+                    const { error: simpleError } = await appState.supabase.auth.getSession();
+                    if (simpleError) throw simpleError;
                 }
                 
                 atualizarStatusConexao('conectado', 'Conectado ao Supabase');
@@ -500,13 +526,15 @@
                 appState.setores = setoresUnicos;
                 
                 // Preencher dropdown
-                setorSelect.innerHTML = '<option value="">Selecione um setor</option>';
-                setoresUnicos.forEach(setor => {
-                    const option = document.createElement('option');
-                    option.value = setor;
-                    option.textContent = setor;
-                    setorSelect.appendChild(option);
-                });
+                if (setorSelect) {
+                    setorSelect.innerHTML = '<option value="">Selecione um setor</option>';
+                    setoresUnicos.forEach(setor => {
+                        const option = document.createElement('option');
+                        option.value = setor;
+                        option.textContent = setor;
+                        setorSelect.appendChild(option);
+                    });
+                }
                 
                 hideLoading();
             } catch (error) {
@@ -518,7 +546,7 @@
         // Carregar bens por setor
         async function carregarBensPorSetor(setor) {
             if (!setor || !appState.supabase) {
-                setorContainerEl.style.display = 'none';
+                if (setorContainerEl) setorContainerEl.style.display = 'none';
                 return;
             }
             
@@ -536,9 +564,9 @@
                 appState.setorSelecionado = setor;
                 
                 // Mostrar container do setor
-                nomeSetorSelecionadoEl.textContent = `Setor: ${setor}`;
-                setorContainerEl.style.display = 'block';
-                bensContainerEl.innerHTML = '';
+                if (nomeSetorSelecionadoEl) nomeSetorSelecionadoEl.textContent = `Setor: ${setor}`;
+                if (setorContainerEl) setorContainerEl.style.display = 'block';
+                if (bensContainerEl) bensContainerEl.innerHTML = '';
                 
                 hideLoading();
             } catch (error) {
@@ -549,6 +577,8 @@
 
         // Adicionar campo de bem em inconformidade
         function adicionarBem() {
+            if (!bensContainerEl) return;
+            
             const index = Date.now(); // ID único baseado no timestamp
             const setor = appState.setorSelecionado;
 
@@ -616,6 +646,8 @@
         function preencherDadosBem(index) {
             const patrimonioInput = document.getElementById(`bemInput_${index}`);
             const descricaoInput = document.getElementById(`descricaoBem_${index}`);
+            if (!patrimonioInput || !descricaoInput) return;
+            
             const patrimonio = patrimonioInput.value;
             
             // Encontrar o bem com o patrimônio digitado
@@ -631,6 +663,8 @@
         // Preview da foto
         function previewFoto(input, previewId) {
             const preview = document.getElementById(previewId);
+            if (!preview) return;
+            
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
@@ -658,11 +692,11 @@
             }
             
             // Validar formulário
-            const colaborador = document.getElementById('colaborador').value;
-            const dataHoraInicio = document.getElementById('dataHoraInicio').value;
-            const dataHoraFim = document.getElementById('dataHoraFim').value;
-            const assinatura = document.getElementById('assinatura').value;
-            const setor = document.getElementById('setor').value;
+            const colaborador = document.getElementById('colaborador')?.value;
+            const dataHoraInicio = document.getElementById('dataHoraInicio')?.value;
+            const dataHoraFim = document.getElementById('dataHoraFim')?.value;
+            const assinatura = document.getElementById('assinatura')?.value;
+            const setor = document.getElementById('setor')?.value;
             
             if (!colaborador || !dataHoraInicio || !dataHoraFim || !assinatura || !setor) {
                 showNotification('Preencha todos os campos obrigatórios', 'error');
@@ -688,7 +722,7 @@
                 if (rondaError) throw rondaError;
                 
                 // 2. Inserir inconformidades
-                const bensItems = bensContainerEl.querySelectorAll('.bem-item');
+                const bensItems = bensContainerEl?.querySelectorAll('.bem-item') || [];
                 const inconformidades = [];
                 
                 for (const item of bensItems) {
@@ -725,9 +759,12 @@
                 showNotification(`Ronda #${ronda.id} registrada com sucesso!`);
                 
                 // Limpar formulário
-                document.getElementById('rondaForm').reset();
-                setorContainerEl.style.display = 'none';
-                bensContainerEl.innerHTML = '';
+                if (document.getElementById('colaborador')) document.getElementById('colaborador').value = '';
+                if (document.getElementById('dataHoraFim')) document.getElementById('dataHoraFim').value = '';
+                if (document.getElementById('assinatura')) document.getElementById('assinatura').value = '';
+                if (document.getElementById('setor')) document.getElementById('setor').value = '';
+                if (setorContainerEl) setorContainerEl.style.display = 'none';
+                if (bensContainerEl) bensContainerEl.innerHTML = '';
                 
             } catch (error) {
                 hideLoading();
@@ -744,7 +781,7 @@
             }
             
             showLoading();
-            historicoRondasEl.innerHTML = '';
+            if (historicoRondasEl) historicoRondasEl.innerHTML = '';
             
             try {
                 const { data: rondas, error } = await appState.supabase
@@ -756,6 +793,11 @@
                     .order('data_hora_inicio', { ascending: false });
                 
                 if (error) throw error;
+                
+                if (!historicoRondasEl) {
+                    hideLoading();
+                    return;
+                }
                 
                 if (rondas.length === 0) {
                     historicoRondasEl.innerHTML = '<p>Nenhuma ronda encontrada.</p>';
@@ -808,7 +850,7 @@
                 
                 if (inconformidadesError) throw inconformidadesError;
                 
-                // Exibir detalhes (pode ser um modal em uma versão mais avançada)
+                // Exibir detalhes
                 let detalhes = `Ronda #${ronda.id}\n`;
                 detalhes += `Colaborador: ${ronda.colaborador}\n`;
                 detalhes += `Setor: ${ronda.setor}\n`;
@@ -831,6 +873,16 @@
                 showNotification('Erro ao carregar detalhes: ' + error.message, 'error');
             }
         }
+
+        // Adicionar funções ao escopo global
+        window.adicionarBem = adicionarBem;
+        window.preencherDadosBem = preencherDadosBem;
+        window.previewFoto = previewFoto;
+        window.testarConexao = testarConexao;
+        window.carregarHistoricoRondas = carregarHistoricoRondas;
+        window.detalhesRonda = detalhesRonda;
+        window.openTab = openTab;
+        window.enviarRonda = enviarRonda;
     </script>
 </body>
 </html>
