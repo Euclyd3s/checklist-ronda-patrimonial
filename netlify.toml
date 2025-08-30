@@ -1,0 +1,8 @@
+# Substitua seu netlify.toml por este conteúdo:
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

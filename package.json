@@ -1,0 +1,11 @@
+{
+  "name": "checklist-ronda-netlify",
+  "version": "1.0.0",
+  "description": "Sistema de checklist para ronda patrimonial com Netlify e Supabase",
+  "scripts": {
+    "build": "echo 'Build completo'"
+  },
+  "keywords": ["ronda", "patrimonial", "checklist", "netlify", "supabase"],
+  "author": "Seu Nome",
+  "license": "MIT"
+}
