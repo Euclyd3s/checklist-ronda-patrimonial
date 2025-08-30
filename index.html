@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist Ronda Patrimonial</title>
+    <style>
+        :root {
+            --primary: #003366;
+            --primary-hover: #0055a5;
+            --success: #d4edda;
+            --success-text: #155724;
+            --error: #f8d7da;
+            --error-text: #721c24;
+            --warning: #fff3cd;
+            --warning-text: #856404;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f8f9fa; 
+            padding: 20px; 
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        h1, h2, h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .status-conexao { 
+            position: fixed; 
+            top: 15px; 
+            right: 15px; 
+            padding: 10px 15px; 
+            border-radius: 5px; 
+            font-weight: bold; 
+            z-index: 1000;
+            font-size: 14px;
+        }
+        
+        .conectado { background-color: var(--success); color: var(--success-text); border: 1px solid #c3e6cb; }
+        .desconectado { background-color: var(--error); color: var(--error-text); border: 1px solid #f5c6cb; }
+        .testando { background-color: var(--warning); color: var(--warning-text); border: 1px solid #ffeeba; }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .card-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 51, 102, 0.2);
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: var(--primary-hover);
+        }
+        
+        button.secondary {
+            background: #6c757d;
+        }
+        
+        button.secondary:hover {
+            background: #5a6268;
+        }
+        
+        button.danger {
+            background: #dc3545;
+        }
+        
+        button.danger:hover {
+            background: #c82333;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab.active {
+            background: white;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .bem-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            position: relative;
+            border: 1px solid #e9ecef;
+        }
+        
+        .remove-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .foto-preview {
+            max-width: 150px;
+            max-height: 150px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .notification {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .success { background-color: var(--success); color: var(--success-text); border: 1px solid #c3e6cb; }
+        .error { background-color: var(--error); color: var(--error-text); border: 1px solid #f5c6cb; }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .ronda-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-bottom: 5px;
+                border-radius: 5px;
+                border: 1px solid #ddd;
+            }
+            
+            .tab.active {
+                border-radius: 5px;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="statusConexao" class="status-conexao desconectado">Desconectado</div>
+
+    <div class="container">
+        <header>
+            <h1>Checklist Ronda Patrimonial</h1>
+            <p>Sistema de registro de rondas patrimoniais</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="openTab('tabNovaRonda')">Nova Ronda</div>
+            <div class="tab" onclick="openTab('tabHistorico')">Histórico</div>
+            <div class="tab" onclick="openTab('tabConfiguracoes')">Configurações</div>
+        </div>
+
+        <div id="tabNovaRonda" class="tab-content active">
+            <div class="card">
+                <div class="card-title">Abertura da Ronda</div>
+                
+                <div class="form-group">
+                    <label for="colaborador">Colaborador:</label>
+                    <select id="colaborador" name="colaborador" required>
+                        <option value="">Selecione</option>
+                        <option value="TATIANE">TATIANE</option>
+                        <option value="SANDOVAL">SANDOVAL</option>
+                        <option value="EUCLYDES">EUCLYDES</option>
+                        <option value="JOSE_CARLOS">JOSÉ CARLOS</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dataHoraInicio">Data e Hora de Início:</label>
+                    <input type="datetime-local" id="dataHoraInicio" name="dataHoraInicio" required>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Planejamento</div>
+                
+                <div class="form-group">
+                    <label for="setor">Setor a Ronda:</label>
+                    <select id="setor" name="setor" required onchange="carregarBensPorSetor(this.value)">
+                        <option value="">Selecione um setor</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="setorContainer" style="display: none;">
+                <div class="card">
+                    <div class="card-title" id="nomeSetorSelecionado"></div>
+                    <div id="bensContainer"></div>
+                    <button type="button" onclick="adicionarBem()" style="margin-top: 15px;">Adicionar Bem em Inconformidade</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Encerramento da Ronda</div>
+                
+                <div class="form-group">
+                    <label for="dataHoraFim">Data e Hora de Término:</label>
+                    <input type="datetime-local" id="dataHoraFim" name="dataHoraFim" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="assinatura">Assinatura (digitada):</label>
+                    <input type="text" id="assinatura" name="assinatura" required>
+                </div>
+            </div>
+
+            <button type="submit" onclick="enviarRonda()" style="width: 100%;">Enviar Ronda</button>
+        </div>
+
+        <div id="tabHistorico" class="tab-content">
+            <div class="card">
+                <div class="card-title">Histórico de Rondas</div>
+                <button type="button" onclick="carregarHistoricoRondas()">Carregar Histórico</button>
+                <div id="historicoRondas" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <div id="tabConfiguracoes" class="tab-content">
+            <div class="card">
+                <div class="card-title">Configurações de Conexão</div>
+                <p>Status da conexão com o banco de dados:</p>
+                <div id="configStatus" style="margin: 15px 0; padding: 10px; border-radius: 5px;"></div>
+                <button type="button" onclick="testarConexao()">Testar Conexão</button>
+            </div>
+        </div>
+
+        <div id="notification" class="notification"></div>
+        <div id="loading" class="loading">Carregando...</div>
+    </div>
+
+    <script>
+        // Configurações do Supabase
+        const SUPABASE_URL = 'https://seu-projeto.supabase.co';
+        const SUPABASE_ANON_KEY = 'sua-chave-anon-public';
+        
+        // Estado da aplicação
+        let appState = {
+            setores: [],
+            bens: [],
+            setorSelecionado: null,
+            conectado: false,
+            supabase: null
+        };
+
+        // Elementos DOM
+        const statusConexaoEl = document.getElementById('statusConexao');
+        const notificationEl = document.getElementById('notification');
+        const loadingEl = document.getElementById('loading');
+        const setorSelect = document.getElementById('setor');
+        const setorContainerEl = document.getElementById('setorContainer');
+        const nomeSetorSelecionadoEl = document.getElementById('nomeSetorSelecionado');
+        const bensContainerEl = document.getElementById('bensContainer');
+        const historicoRondasEl = document.getElementById('historicoRondas');
+        const configStatusEl = document.getElementById('configStatus');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carregar a biblioteca do Supabase dinamicamente
+            carregarSupabase();
+            
+            // Definir data/hora atual como padrão
+            const now = new Date();
+            const localDateTime = now.toISOString().slice(0, 16);
+            document.getElementById('dataHoraInicio').value = localDateTime;
+            
+            // Tentar conectar automaticamente
+            setTimeout(() => testarConexao(), 1000);
+        });
+
+        // Carregar biblioteca do Supabase
+        function carregarSupabase() {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+            script.onload = () => inicializarSupabase();
+            document.head.appendChild(script);
+        }
+
+        // Inicializar cliente Supabase
+        function inicializarSupabase() {
+            appState.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            console.log('Supabase inicializado');
+        }
+
+        // Funções de utilidade
+        function showNotification(message, type = 'success') {
+            notificationEl.textContent = message;
+            notificationEl.className = `notification ${type}`;
+            notificationEl.style.display = 'block';
+            
+            setTimeout(() => {
+                notificationEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function showLoading() {
+            loadingEl.style.display = 'block';
+        }
+
+        function hideLoading() {
+            loadingEl.style.display = 'none';
+        }
+
+        function atualizarStatusConexao(status, mensagem) {
+            statusConexaoEl.textContent = mensagem;
+            statusConexaoEl.className = `status-conexao ${status}`;
+            appState.conectado = status === 'conectado';
+            
+            // Atualizar também na aba de configurações
+            configStatusEl.textContent = mensagem;
+            configStatusEl.className = `status-conexao ${status}`;
+        }
+
+        function openTab(tabId) {
+            // Esconder todas as tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Desativar todas as tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar a tab selecionada
+            document.getElementById(tabId).classList.add('active');
+            
+            // Ativar a tab clicada
+            event.target.classList.add('active');
+        }
+
+        // Testar conexão com o Supabase
+        async function testarConexao() {
+            if (!appState.supabase) {
+                atualizarStatusConexao('desconectado', 'Supabase não inicializado');
+                return;
+            }
+            
+            atualizarStatusConexao('testando', 'Testando conexão...');
+            
+            try {
+                // Testar conexão com uma consulta simples
+                const { data, error } = await appState.supabase
+                    .from('rondas')
+                    .select('count')
+                    .limit(1);
+                
+                if (error) {
+                    throw error;
+                }
+                
+                atualizarStatusConexao('conectado', 'Conectado ao Supabase');
+                showNotification('Conexão com o banco de dados estabelecida com sucesso!');
+                
+                // Carregar setores
+                await carregarSetores();
+            } catch (error) {
+                console.error('Erro ao conectar com Supabase:', error);
+                atualizarStatusConexao('desconectado', 'Erro de conexão');
+                showNotification('Falha na conexão com o banco: ' + error.message, 'error');
+            }
+        }
+
+        // Carregar setores do Supabase
+        async function carregarSetores() {
+            if (!appState.supabase) return;
+            
+            showLoading();
+            try {
+                const { data, error } = await appState.supabase
+                    .from('bens_patrimoniais')
+                    .select('setor')
+                    .order('setor');
+                
+                if (error) throw error;
+                
+                // Extrair setores únicos
+                const setoresUnicos = [...new Set(data.map(item => item.setor))].filter(s => s);
+                appState.setores = setoresUnicos;
+                
+                // Preencher dropdown
+                setorSelect.innerHTML = '<option value="">Selecione um setor</option>';
+                setoresUnicos.forEach(setor => {
+                    const option = document.createElement('option');
+                    option.value = setor;
+                    option.textContent = setor;
+                    setorSelect.appendChild(option);
+                });
+                
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showNotification('Erro ao carregar setores: ' + error.message, 'error');
+            }
+        }
+
+        // Carregar bens por setor
+        async function carregarBensPorSetor(setor) {
+            if (!setor || !appState.supabase) {
+                setorContainerEl.style.display = 'none';
+                return;
+            }
+            
+            showLoading();
+            try {
+                const { data, error } = await appState.supabase
+                    .from('bens_patrimoniais')
+                    .select('patrimonio, descricao')
+                    .eq('setor', setor)
+                    .order('patrimonio');
+                
+                if (error) throw error;
+                
+                appState.bens = data;
+                appState.setorSelecionado = setor;
+                
+                // Mostrar container do setor
+                nomeSetorSelecionadoEl.textContent = `Setor: ${setor}`;
+                setorContainerEl.style.display = 'block';
+                bensContainerEl.innerHTML = '';
+                
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showNotification('Erro ao carregar bens: ' + error.message, 'error');
+            }
+        }
+
+        // Adicionar campo de bem em inconformidade
+        function adicionarBem() {
+            const index = Date.now(); // ID único baseado no timestamp
+            const setor = appState.setorSelecionado;
+
+            const div = document.createElement('div');
+            div.className = 'bem-item';
+            div.innerHTML = `
+                <button class="remove-btn" onclick="this.parentNode.remove()">×</button>
+                
+                <div class="form-group">
+                    <label>Bem (Número do Patrimônio):</label>
+                    <input type="text" 
+                           id="bemInput_${index}" 
+                           name="bem_${index}" 
+                           placeholder="Digite o número do patrimônio" 
+                           required 
+                           list="bensList"
+                           oninput="preencherDadosBem(${index})">
+                    
+                    <datalist id="bensList">
+                        ${appState.bens.map(bem => 
+                            `<option value="${bem.patrimonio}" data-descricao="${bem.descricao}">${bem.patrimonio} - ${bem.descricao}</option>`
+                        ).join('')}
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>Descrição do Bem:</label>
+                    <input type="text" 
+                           id="descricaoBem_${index}" 
+                           name="descricaoBem_${index}" 
+                           placeholder="Descrição do bem será preenchida automaticamente" 
+                           readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Fotografia:</label>
+                    <input type="file" 
+                           name="foto_${index}" 
+                           accept="image/*" 
+                           onchange="previewFoto(this, 'fotoPreview_${index}')">
+                    <img id="fotoPreview_${index}" class="foto-preview">
+                </div>
+
+                <div class="form-group">
+                    <label>Quebra Contratual:</label>
+                    <select name="quebra_${index}" required>
+                        <option value="">Selecione</option>
+                        <option value="#CIP084">Solicitação de Aquisição (#CIP084)</option>
+                        <option value="#CIP085">Chamado de Movimentação de bens (#CIP085)</option>
+                        <option value="#CIP086">Notificação de dano ao patrimônio (#CIP086)</option>
+                        <option value="#CIP124">Chamado para reparo de bens mobiliários (#CIP124)</option>
+                        <option value="#CIP125">Inventário anual (#CIP125)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Observações:</label>
+                    <textarea name="observacoes_${index}" placeholder="Observações adicionais" rows="3"></textarea>
+                </div>
+            `;
+            bensContainerEl.appendChild(div);
+        }
+
+        // Preencher automaticamente os dados do bem
+        function preencherDadosBem(index) {
+            const patrimonioInput = document.getElementById(`bemInput_${index}`);
+            const descricaoInput = document.getElementById(`descricaoBem_${index}`);
+            const patrimonio = patrimonioInput.value;
+            
+            // Encontrar o bem com o patrimônio digitado
+            const bem = appState.bens.find(b => b.patrimonio === patrimonio);
+            
+            if (bem) {
+                descricaoInput.value = bem.descricao;
+            } else {
+                descricaoInput.value = '';
+            }
+        }
+
+        // Preview da foto
+        function previewFoto(input, previewId) {
+            const preview = document.getElementById(previewId);
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Converter arquivo para Base64
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Enviar ronda para o Supabase
+        async function enviarRonda() {
+            if (!appState.supabase) {
+                showNotification('Erro: Supabase não inicializado', 'error');
+                return;
+            }
+            
+            // Validar formulário
+            const colaborador = document.getElementById('colaborador').value;
+            const dataHoraInicio = document.getElementById('dataHoraInicio').value;
+            const dataHoraFim = document.getElementById('dataHoraFim').value;
+            const assinatura = document.getElementById('assinatura').value;
+            const setor = document.getElementById('setor').value;
+            
+            if (!colaborador || !dataHoraInicio || !dataHoraFim || !assinatura || !setor) {
+                showNotification('Preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                // 1. Inserir a ronda
+                const { data: ronda, error: rondaError } = await appState.supabase
+                    .from('rondas')
+                    .insert({
+                        colaborador,
+                        data_hora_inicio: dataHoraInicio,
+                        data_hora_fim: dataHoraFim,
+                        assinatura,
+                        setor
+                    })
+                    .select()
+                    .single();
+                
+                if (rondaError) throw rondaError;
+                
+                // 2. Inserir inconformidades
+                const bensItems = bensContainerEl.querySelectorAll('.bem-item');
+                const inconformidades = [];
+                
+                for (const item of bensItems) {
+                    const patrimonioInput = item.querySelector('input[name^="bem_"]');
+                    const descricaoInput = item.querySelector('input[name^="descricaoBem_"]');
+                    const quebraSelect = item.querySelector('select[name^="quebra_"]');
+                    const fotoInput = item.querySelector('input[name^="foto_"]');
+                    const observacoesInput = item.querySelector('textarea[name^="observacoes_"]');
+                    
+                    if (patrimonioInput && descricaoInput && quebraSelect) {
+                        const inconformidade = {
+                            ronda_id: ronda.id,
+                            patrimonio: patrimonioInput.value,
+                            descricao: descricaoInput.value,
+                            quebra_contratual: quebraSelect.value,
+                            observacoes: observacoesInput ? observacoesInput.value : '',
+                            foto: fotoInput.files[0] ? await readFileAsBase64(fotoInput.files[0]) : null
+                        };
+                        
+                        inconformidades.push(inconformidade);
+                    }
+                }
+                
+                if (inconformidades.length > 0) {
+                    const { error: inconformidadesError } = await appState.supabase
+                        .from('inconformidades')
+                        .insert(inconformidades);
+                    
+                    if (inconformidadesError) throw inconformidadesError;
+                }
+                
+                // Sucesso
+                hideLoading();
+                showNotification(`Ronda #${ronda.id} registrada com sucesso!`);
+                
+                // Limpar formulário
+                document.getElementById('rondaForm').reset();
+                setorContainerEl.style.display = 'none';
+                bensContainerEl.innerHTML = '';
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Erro ao salvar ronda:', error);
+                showNotification('Erro ao salvar ronda: ' + error.message, 'error');
+            }
+        }
+
+        // Carregar histórico de rondas
+        async function carregarHistoricoRondas() {
+            if (!appState.supabase) {
+                showNotification('Erro: Supabase não inicializado', 'error');
+                return;
+            }
+            
+            showLoading();
+            historicoRondasEl.innerHTML = '';
+            
+            try {
+                const { data: rondas, error } = await appState.supabase
+                    .from('rondas')
+                    .select(`
+                        *,
+                        inconformidades (id)
+                    `)
+                    .order('data_hora_inicio', { ascending: false });
+                
+                if (error) throw error;
+                
+                if (rondas.length === 0) {
+                    historicoRondasEl.innerHTML = '<p>Nenhuma ronda encontrada.</p>';
+                    hideLoading();
+                    return;
+                }
+                
+                rondas.forEach(ronda => {
+                    const totalInconformidades = ronda.inconformidades ? ronda.inconformidades.length : 0;
+                    
+                    const rondaEl = document.createElement('div');
+                    rondaEl.className = 'ronda-item';
+                    rondaEl.innerHTML = `
+                        <h3>Ronda #${ronda.id} - ${ronda.setor}</h3>
+                        <p><strong>Colaborador:</strong> ${ronda.colaborador}</p>
+                        <p><strong>Início:</strong> ${new Date(ronda.data_hora_inicio).toLocaleString()}</p>
+                        <p><strong>Término:</strong> ${new Date(ronda.data_hora_fim).toLocaleString()}</p>
+                        <p><strong>Inconformidades:</strong> ${totalInconformidades}</p>
+                        <button onclick="detalhesRonda(${ronda.id})" style="margin-top: 10px;">Ver Detalhes</button>
+                    `;
+                    historicoRondasEl.appendChild(rondaEl);
+                });
+                
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showNotification('Erro ao carregar histórico: ' + error.message, 'error');
+            }
+        }
+
+        // Ver detalhes de uma ronda
+        async function detalhesRonda(id) {
+            if (!appState.supabase) return;
+            
+            showLoading();
+            
+            try {
+                const { data: ronda, error: rondaError } = await appState.supabase
+                    .from('rondas')
+                    .select()
+                    .eq('id', id)
+                    .single();
+                
+                if (rondaError) throw rondaError;
+                
+                const { data: inconformidades, error: inconformidadesError } = await appState.supabase
+                    .from('inconformidades')
+                    .select()
+                    .eq('ronda_id', id);
+                
+                if (inconformidadesError) throw inconformidadesError;
+                
+                // Exibir detalhes (pode ser um modal em uma versão mais avançada)
+                let detalhes = `Ronda #${ronda.id}\n`;
+                detalhes += `Colaborador: ${ronda.colaborador}\n`;
+                detalhes += `Setor: ${ronda.setor}\n`;
+                detalhes += `Início: ${new Date(ronda.data_hora_inicio).toLocaleString()}\n`;
+                detalhes += `Término: ${new Date(ronda.data_hora_fim).toLocaleString()}\n`;
+                detalhes += `Inconformidades: ${inconformidades.length}\n\n`;
+                
+                inconformidades.forEach((inc, index) => {
+                    detalhes += `Inconformidade ${index + 1}:\n`;
+                    detalhes += `- Patrimônio: ${inc.patrimonio}\n`;
+                    detalhes += `- Descrição: ${inc.descricao}\n`;
+                    detalhes += `- Quebra contratual: ${inc.quebra_contratual}\n`;
+                    detalhes += `- Observações: ${inc.observacoes || 'Nenhuma'}\n\n`;
+                });
+                
+                alert(detalhes);
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showNotification('Erro ao carregar detalhes: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
